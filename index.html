@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard – Cierre Provisión DO 2026</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#e6f3fc; --page-grad:radial-gradient(1100px 520px at 0% -10%,#d4ebfb 0%,transparent 60%),radial-gradient(900px 480px at 100% 0%,#dceffd 0%,transparent 55%),linear-gradient(180deg,#e9f5fd 0%,#e2f0fb 100%);
+  --page-ink:#14304f; --page-ink-2:#4f6680; --page-ring:rgba(20,48,79,.12);
+  --surface:#ffffff; --surface-2:#f4f6fa;
+  --ink:#191919; --ink-2:#5f6670; --ink-3:#8a9099;
+  --grid:#e7e7e7; --axis:#c2c2c2; --ring:rgba(11,11,11,.08);
+  --acreedor:#257de0; --acreedor-soft:#e3effc;
+  --deudor:#ec4647;   --deudor-soft:#fdeaea;
+  --neutral:#5f6670;  --violet:#6a4ce2; --orange:#f47230;
+  --good:#0aac23; --good-text:#006c10; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d;
+  --accent:#1f3864;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{background:var(--page-grad);background-attachment:fixed;min-height:100vh}
+html,body{margin:0;color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+header.top{color:var(--page-ink);padding:8px 0 6px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--page-ink-2);font-weight:600}
+h1{font-size:32px;margin:6px 0 6px;letter-spacing:-.015em}
+.sub{color:var(--page-ink-2);margin:0}
+.btn{border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;
+  font:inherit;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{background:var(--surface-2)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.legend-sign{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px 14px;margin-bottom:20px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.alert{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--surface);
+  border:1px solid var(--ring);border-left:6px solid var(--critical);border-radius:var(--radius);padding:18px 22px;
+  box-shadow:var(--shadow);margin-bottom:20px}
+.alert .ic{width:36px;height:36px;border-radius:50%;background:var(--deudor-soft);color:var(--critical);display:grid;place-items:center;font-weight:800;font-size:18px}
+.alert h2{margin:0 0 4px;font-size:18px}
+.alert p{margin:0;color:var(--ink-2)}
+.alert b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.kpi .lab{font-size:13px;color:var(--ink-2);font-weight:600}
+.kpi .val{font-size:30px;font-weight:700;margin:6px 0 4px;letter-spacing:-.02em}
+.kpi .note{font-size:13px;color:var(--ink-2)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.deudor{background:var(--deudor-soft);color:var(--deudor)}
+.tag.acreedor{background:var(--acreedor-soft);color:var(--acreedor)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.sec-title h2{font-size:20px;margin:0;color:var(--page-ink)}
+.sec-title span{color:var(--page-ink-2);font-size:13px}
+.card h3{margin:0;font-size:16px}
+.card .desc{margin:4px 0 12px;color:var(--ink-2);font-size:13px}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:inherit}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--ink);color:var(--surface);font-size:12px;
+  padding:8px 10px;border-radius:8px;max-width:300px;opacity:0;transition:opacity .08s;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tip b{font-size:13px}
+.tip .r{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--ink-2);font-weight:600;font-size:12px;padding:10px 10px;border-bottom:1px solid var(--axis);
+  white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:10px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:var(--surface-2)}
+tr.det td{background:var(--surface-2);color:var(--ink-2);font-size:13px}
+tr.det .k{font-weight:600;color:var(--ink)}
+.pos{color:var(--deudor);font-weight:600}.neg{color:var(--acreedor)}
+.tot td{font-weight:700;border-top:2px solid var(--axis)}
+.chev{display:inline-block;transition:transform .15s;color:var(--ink-3);margin-right:6px}
+tr.open .chev{transform:rotate(90deg)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1;min-width:200px;border:1px solid var(--ring);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px}
+.foot{margin-top:28px;color:var(--page-ink-2);font-size:12px;text-align:center}
+.card,.alert,.legend-sign{box-shadow:0 1px 2px rgba(20,48,79,.05),0 8px 24px rgba(20,48,79,.08);border-color:rgba(20,48,79,.08)}
+.tblwrap{overflow:auto;max-height:none}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}h1{font-size:22px}}
+@media print{.btn,.toolbar{display:none}.card,.alert{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Cuenta 3605008 · Provisión Desarrollo Organizacional</div>
+      <h1>Cierre Provisión DO 2026</h1>
+      <p class="sub">SGS Minerals y filiales · saldos al 30-11-2026 · cifras en pesos chilenos (MM = millones)</p>
+    </div>
+  </header>
+
+  <div class="legend-sign">
+    <strong style="color:var(--ink)">Cómo leer los saldos:</strong>
+    <span><span class="sw" style="background:var(--acreedor)"></span><b style="color:var(--ink)">Acreedor (negativo)</b> = hay provisión disponible ✓</span>
+    <span><span class="sw" style="background:var(--deudor)"></span><b style="color:var(--ink)">Deudor (positivo)</b> = se gastó más de lo provisionado ⚠</span>
+  </div>
+
+  <section class="alert" id="alert"></section>
+  <section class="kpis" id="kpis"></section>
+
+  <div class="sec-title"><h2>1 · SGS Minerals: ¿qué pasó?</h2><span>Filial F450301</span></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Evolución del saldo mes a mes</h3>
+      <p class="desc">La provisión venía bajando con normalidad. En septiembre una reclasificación de 55 MM la dejó en saldo deudor.</p>
+      <div class="chart" id="chLine"></div>
+    </div>
+    <div class="card">
+      <h3>Del saldo 2025 al saldo proyectado a diciembre</h3>
+      <p class="desc">Cada barra suma o resta al saldo. Las barras grises son saldos; rojo = empuja a deudor, azul = repone provisión.</p>
+      <div class="chart" id="chWater"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Diferencias identificadas en Minerals</h3>
+    <p class="desc">Partidas del detalle que explican el sobregiro y requieren acción o validación.</p>
+    <div class="chart" id="chDif"></div>
+  </div>
+
+  <div class="sec-title"><h2>2 · Todas las filiales</h2><span id="filNote"></span></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Saldo contable al 30-11 por filial</h3>
+      <div class="leg"><span><span class="sw" style="background:var(--deudor)"></span>Saldo deudor</span><span><span class="sw" style="background:var(--acreedor)"></span>Saldo acreedor</span><span><span class="sw" style="background:transparent;border:2px solid var(--ink);border-radius:50%"></span>Proyectado a diciembre</span></div>
+      <div class="chart" id="chSaldo"></div>
+    </div>
+    <div class="card">
+      <h3>Consumo real vs. provisión según dotación</h3>
+      <div class="leg"><span><span class="sw" style="background:var(--violet)"></span>Consumo real ene–nov</span><span><span class="sw" style="background:var(--ink);width:3px;border-radius:1px"></span>Provisión anual según dotación</span></div>
+      <div class="chart" id="chBullet"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <h3 style="margin-right:auto">Resumen por filial</h3>
+      <input class="search" id="q" placeholder="Buscar filial o FCode…">
+      <button class="btn" id="onlyMov" aria-pressed="true">Solo con saldo</button>
+    </div>
+    <p class="desc" style="margin-top:-4px">Haz clic en una fila para ver la explicación. Haz clic en un encabezado para ordenar.</p>
+    <div class="tblwrap"><table id="tbl"></table></div>
+  </div>
+
+  <p class="foot">Fuente: «Entregable Provisión DO 2026.xlsx» (Libro Mayor 3605008 ene–nov 2026). Generado el 03-12-2026.</p>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = {"filiales": [{"fcode": "F450101", "nombre": "SGS CHILE LTDA", "constituida": -32978084, "dotacion": -31835324, "consumo": 50411319, "saldo": 20103955, "ajuste": 0, "proyectado": 17248960, "explicacion": "Sobregirada desde junio y con +20,1 MM deudor al 30-11: el consumo (facturas) supera la constitución, como advirtió Cintia Contreras. En oct-26 un ajuste (+2.670.720) anuló la constitución del mes, lo que agrava el sobregiro. No hay reclasificaciones en 3605008. Requiere aumentar la cuota o reasignar el gasto, con aprobación.", "saldo2025": 0, "reclas": 0, "reversas": 2670720, "cuota": -2854995}, {"fcode": "F450201", "nombre": "SGS CAPACITACIÓN SA", "constituida": -470990, "dotacion": -397251, "consumo": 0, "saldo": -854033, "ajuste": 0, "proyectado": -919123, "explicacion": "Sin consumos. El asiento manual de octubre libera la provisión acumulada. Saldo acreedor menor.", "saldo2025": -791609, "reclas": 0, "reversas": 408566, "cuota": -65090}, {"fcode": "F450301", "nombre": "SGS MINERALS SA", "constituida": -51221172, "dotacion": -50295391, "consumo": 87867966, "saldo": 16863122, "ajuste": -55000000, "proyectado": -42900001, "explicacion": "PRIORIDAD. Al 31-07 tenía -50,4 MM acreedor (es la cifra que figura como «30-06» en la revisión de Carlos). Pasó a deudor por: (1) reclasificación de +55.000.000 el 30-09 (doc 68967), sin reversa en oct ni nov; (2) liberación de +14.088.240 en oct (docs 69720 y 69814); la operación normal no lo explica: facturas ago–nov de 18,0 MM frente a una constitución de 19,8 MM. Sin el asiento 68967, el saldo al 30-11 sería -38,1 MM acreedor. Ver la hoja «Detalle Minerals».", "saldo2025": -88871912, "reclas": 55000000, "reversas": 14088240, "cuota": -4763123}, {"fcode": "F450411", "nombre": "SIGA INGENIERÍA Y CONSULTORÍA SA", "constituida": -6934468, "dotacion": -7323230, "consumo": 1049000, "saldo": -11535987, "ajuste": 0, "proyectado": -12223272, "explicacion": "No recibió cargos después del acuerdo de octubre: su única factura del año es de jul-26 (1.049.000). Mantiene -11,5 MM acreedor, coherente con los ~12 MM que se le iban a asignar. La revisión de junio le asignó la provisión por dotación de DHSIGA (posible inversión de filas).", "saldo2025": -10695526, "reclas": 0, "reversas": 5045007, "cuota": -687285}, {"fcode": "F450431", "nombre": "DHSIGA SA", "constituida": -1733134, "dotacion": -1854988, "consumo": 0, "saldo": -11861973, "ajuste": 0, "proyectado": -11994453, "explicacion": "Ningún cargo en 2026. Mantiene -11,9 MM acreedor: el acuerdo de octubre no se ha ejecutado. La revisión de junio le asignó la provisión de SIGA Ing. (posible inversión de filas).", "saldo2025": -11836709, "reclas": 0, "reversas": 1707870, "cuota": -132480}, {"fcode": "F450471", "nombre": "SGS SIGA - DHSIGA SPA (Consorcio)", "constituida": -5166146, "dotacion": -5336977, "consumo": 0, "saldo": -495254, "ajuste": 0, "proyectado": -990508, "explicacion": "La liberación de octubre llevó el saldo exactamente a 0 al 31-10. La revisión de junio omitió el saldo de cierre 2025 (-814.911).", "saldo2025": -814911, "reclas": 0, "reversas": 5485803, "cuota": -495254}, {"fcode": "F450601", "nombre": "SGS CERTIFICACIÓN SPA", "constituida": 0, "dotacion": 0, "consumo": 0, "saldo": 0, "ajuste": 0, "proyectado": 0, "explicacion": "Sin movimientos en el Mayor 2026.", "saldo2025": 0, "reclas": 0, "reversas": 0, "cuota": 0}, {"fcode": "F450701", "nombre": "ECOTECNOS", "constituida": -1346557, "dotacion": -1450829, "consumo": 0, "saldo": -1592161, "ajuste": 0, "proyectado": -1713077, "explicacion": "Sin consumos. Saldo acreedor coherente con la provisión anual.", "saldo2025": -1102105, "reclas": 0, "reversas": 856501, "cuota": -120916}, {"fcode": "F450311", "nombre": "TRES60", "constituida": 0, "dotacion": -11689533, "consumo": 0, "saldo": 0, "ajuste": 0, "proyectado": 0, "explicacion": "Tiene provisión por dotación (11,7 MM), pero no aparece en el Mayor de 3605008.", "saldo2025": 0, "reclas": 0, "reversas": 0, "cuota": 0}, {"fcode": "F450321", "nombre": "X-ANALYTCS", "constituida": 0, "dotacion": -138174, "consumo": 0, "saldo": 0, "ajuste": 0, "proyectado": 0, "explicacion": "Ídem.", "saldo2025": 0, "reclas": 0, "reversas": 0, "cuota": 0}, {"fcode": "F456301", "nombre": "CONEMI", "constituida": 0, "dotacion": -666690, "consumo": 0, "saldo": 0, "ajuste": 0, "proyectado": 0, "explicacion": "Ídem.", "saldo2025": 0, "reclas": 0, "reversas": 0, "cuota": 0}, {"fcode": "F456401", "nombre": "SKYCLOPE", "constituida": 0, "dotacion": -442157, "consumo": 0, "saldo": 0, "ajuste": 0, "proyectado": 0, "explicacion": "Ídem.", "saldo2025": 0, "reclas": 0, "reversas": 0, "cuota": 0}, {"fcode": "F456501", "nombre": "MSMIN", "constituida": 0, "dotacion": 0, "consumo": 0, "saldo": 0, "ajuste": 0, "proyectado": 0, "explicacion": "Sin provisión ni movimientos.", "saldo2025": 0, "reclas": 0, "reversas": 0, "cuota": 0}], "mineralsMensual": {"2026-01": {"constitucion": -4260151, "consumo": 10096829, "reclas": 0, "reversas": 0}, "2026-02": {"constitucion": -4322536, "consumo": 713458, "reclas": 0, "reversas": 0}, "2026-03": {"constitucion": -4782610, "consumo": 30249070, "reclas": 0, "reversas": 0}, "2026-04": {"constitucion": -4264516, "consumo": 2585169, "reclas": 0, "reversas": 0}, "2026-05": {"constitucion": -4262214, "consumo": 5789558, "reclas": 0, "reversas": 0}, "2026-06": {"constitucion": -4747705, "consumo": 1761000, "reclas": 0, "reversas": 0}, "2026-07": {"constitucion": -4773027, "consumo": 18662012, "reclas": 0, "reversas": 0}, "2026-08": {"constitucion": -5509285, "consumo": 6772320, "reclas": 0, "reversas": 0}, "2026-09": {"constitucion": -4770580, "consumo": 4196821, "reclas": 55000000, "reversas": 0}, "2026-10": {"constitucion": -4765425, "consumo": 1530376, "reclas": 0, "reversas": 14088240}, "2026-11": {"constitucion": -4763123, "consumo": 5511353, "reclas": 0, "reversas": 0}}, "diferencias": {"reclas": 55000000, "liberacion": 14088240, "post": 7041729, "otras": 3110384}, "totalDetalle": 16863122, "totalDif": 79240353};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const nf0 = new Intl.NumberFormat('es-CL',{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1});
+const MM = v => (v>0?'+':v<0?'−':'') + nf1.format(Math.abs(v)/1e6) + ' MM';
+const MMabs = v => nf1.format(Math.abs(v)/1e6) + ' MM';
+const CLP = v => (v<0?'−':'') + '$' + nf0.format(Math.abs(v));
+const sideTag = v => v>0 ? '<span class="tag deudor">▲ Deudor</span>' : v<0 ? '<span class="tag acreedor">▼ Acreedor</span>' : '<span class="tag" style="background:var(--surface-2);color:var(--ink-2)">Sin saldo</span>';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NS='http://www.w3.org/2000/svg';
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs={}){ const t=el('text',{x,y,'font-size':12,fill:css('--ink-2'),...attrs},parent); t.textContent=s; return t; }
+function niceTicks(min,max,n=5){ const span=max-min||1; const step0=span/n; const mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>span/s<=n)||10*mag; const ticks=[]; const end=Math.ceil(max/step-1e-9)*step; for(let v=Math.floor(min/step+1e-9)*step; v<=end+1e-6; v+=step) ticks.push(Math.round(v)); return ticks; }
+const tip=$('#tip');
+function showTip(e, html){ tip.innerHTML=html; tip.style.opacity=1; const r=tip.getBoundingClientRect();
+  let x=e.clientX+14, y=e.clientY+14; if(x+r.width>innerWidth-8) x=e.clientX-r.width-14; if(y+r.height>innerHeight-8) y=e.clientY-r.height-14; tip.style.left=x+'px'; tip.style.top=y+'px'; }
+function hideTip(){ tip.style.opacity=0; }
+function bindTip(node, html){ node.addEventListener('mousemove',e=>showTip(e,html)); node.addEventListener('mouseleave',hideTip); }
+const shortName = f => ({'F450101':'SGS Chile','F450201':'SGS Capacitación','F450301':'SGS Minerals','F450411':'SIGA Ingeniería','F450431':'DHSIGA','F450471':'Consorcio SIGA-DH','F450601':'SGS Certificación','F450701':'Ecotecnos','F450311':'TRES60','F450321':'X-Analytics','F456301':'CONEMI','F456401':'Skyclope','F456501':'MSMIN'})[f.fcode] || f.nombre;
+/* rounded-end bar path (4px radius on the data end only) */
+function barH(x0,x1,y,h,r=4){ const L=Math.min(x0,x1), R=Math.max(x0,x1), w=R-L; r=Math.min(r,w/2,h/2);
+  if(x1>=x0) return `M${L},${y}H${R-r}Q${R},${y} ${R},${y+r}V${y+h-r}Q${R},${y+h} ${R-r},${y+h}H${L}Z`;
+  return `M${R},${y}H${L+r}Q${L},${y} ${L},${y+r}V${y+h-r}Q${L},${y+h} ${L+r},${y+h}H${R}Z`; }
+
+/* ---------- data prep ---------- */
+const F = D.filiales;
+const MIN = F.find(f=>f.fcode==='F450301');
+const tot = k => F.reduce((s,f)=>s+(f[k]||0),0);
+const months = Object.keys(D.mineralsMensual).sort();
+const mesN = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const series = [{lab:'Dic-25',full:'Cierre 2025',v:MIN.saldo2025,mov:null}];
+let acc = MIN.saldo2025;
+months.forEach(m=>{ const o=D.mineralsMensual[m]; const mv=o.constitucion+o.consumo+o.reclas+o.reversas; acc+=mv;
+  series.push({lab:mesN[+m.slice(5)-1]+'-'+m.slice(2,4), full:mesN[+m.slice(5)-1]+' 2026', v:acc, mov:o}); });
+
+/* ---------- alert + KPIs ---------- */
+function renderTop(){
+  $('#alert').innerHTML = `<div class="ic">!</div><div><h2>SGS Minerals está sobregirada: ${MM(MIN.saldo)} (saldo deudor)</h2>
+   <p>La causa principal es una <b>reclasificación de 55 MM registrada el 30-09-2026 (doc 68967) que nunca se reversó</b>, más una liberación de 14,1 MM en octubre.
+   Con la reversa propuesta, Minerals cerraría diciembre con <b>${MMabs(MIN.proyectado)} de provisión disponible</b>.</p></div>`;
+  const dif = Object.values(D.diferencias).reduce((s,v)=>s+v,0);
+  const k = [
+    {lab:'Saldo Minerals al 30-11', val:MM(MIN.saldo), tag:sideTag(MIN.saldo), note:'Debería ser acreedor (provisión disponible).', color:'var(--deudor)'},
+    {lab:'Ajuste propuesto', val:MM(MIN.ajuste), tag:'<span class="tag" style="background:var(--surface-2);color:var(--ink-2)">Reversa doc 68967</span>', note:'Sujeto a que R2R confirme la contrapartida.', color:'var(--ink)'},
+    {lab:'Minerals proyectado a diciembre', val:MM(MIN.proyectado), tag:sideTag(MIN.proyectado), note:'Saldo 30-11 + ajuste + cuota de diciembre.', color:'var(--acreedor)'},
+    {lab:'Diferencias identificadas en Minerals', val:MMabs(dif), tag:'<span class="tag" style="background:var(--surface-2);color:var(--ink-2)">4 partidas</span>', note:'Explican el sobregiro; el detalle está más abajo.', color:'var(--orange)'},
+  ];
+  $('#kpis').innerHTML = k.map(x=>`<div class="card kpi"><div class="lab">${x.lab}</div><div class="val" style="color:${x.color}">${x.val}</div>${x.tag}<div class="note" style="margin-top:6px">${x.note}</div></div>`).join('');
+}
+
+/* ---------- line: Minerals monthly balance ---------- */
+function renderLine(){
+  const host=$('#chLine'); host.innerHTML=''; const W=Math.max(320,host.clientWidth), H=300, m={l:58,r:16,t:16,b:34};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Saldo mensual de Minerals'},host);
+  const vals=series.map(s=>s.v); const ticks=niceTicks(Math.min(...vals,0),Math.max(...vals,0),5);
+  const y0=ticks[0], y1=ticks[ticks.length-1]; const X=i=>m.l+i*(W-m.l-m.r)/(series.length-1); const Y=v=>m.t+(y1-v)*(H-m.t-m.b)/(y1-y0);
+  // deudor zone
+  el('rect',{x:m.l,y:Y(y1),width:W-m.l-m.r,height:Y(0)-Y(y1),fill:css('--deudor-soft')},svg);
+  txt(svg,m.l+8,Y(y1)+14,'▲ Zona deudor (sobregiro)',{fill:css('--deudor'),'font-weight':600,'font-size':11});
+  txt(svg,m.l+8,Y(0)+16,'▼ Zona acreedor (provisión disponible)',{fill:css('--acreedor'),'font-weight':600,'font-size':11});
+  ticks.forEach(t=>{ el('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:t===0?css('--axis'):css('--grid'),'stroke-width':t===0?1.5:1},svg);
+    txt(svg,m.l-8,Y(t)+4,nf0.format(t/1e6),{'text-anchor':'end','font-variant-numeric':'tabular-nums'}); });
+  txt(svg,12,m.t+4,'MM',{'font-size':11});
+  const every = W<560 ? 2 : 1;
+  series.forEach((s,i)=>{ if(i%every===0||i===series.length-1) txt(svg,X(i),H-12,s.lab.slice(0,3)+(i===0?' 25':''),{'text-anchor':'middle','font-size':11}); });
+  txt(svg,W-m.r,H-0,'',{});
+  el('path',{d:series.map((s,i)=>(i?'L':'M')+X(i)+','+Y(s.v)).join(''),fill:'none',stroke:css('--ink'),'stroke-width':2,'stroke-linejoin':'round'},svg);
+  // annotations
+  const ann=[{i:series.findIndex(s=>s.mov&&s.mov.reclas), t:'Sep: +55 MM reclasificación'},{i:series.findIndex(s=>s.mov&&s.mov.reversas), t:'Oct: +14,1 MM liberación'}];
+  ann.forEach(a=>{ if(a.i<1) return; const ym=(Y(series[a.i].v)+Y(series[a.i-1].v))/2, x=(X(a.i)+X(a.i-1))/2;
+    const t=txt(svg,x-8,ym+4,a.t,{'text-anchor':'end','font-size':11,'font-weight':700,fill:css('--ink'),'paint-order':'stroke',stroke:css('--surface'),'stroke-width':4}); });
+  // dots + hover
+  const cross=el('line',{y1:m.t,y2:H-m.b,stroke:css('--axis'),'stroke-width':1,opacity:0},svg);
+  series.forEach((s,i)=>{ el('circle',{cx:X(i),cy:Y(s.v),r:4.5,fill:s.v>0?css('--deudor'):css('--acreedor'),stroke:css('--surface'),'stroke-width':2},svg); });
+  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',e=>{ const pt=svg.getBoundingClientRect(); const sx=(e.clientX-pt.left)*W/pt.width;
+    const i=Math.max(0,Math.min(series.length-1,Math.round((sx-m.l)/((W-m.l-m.r)/(series.length-1))))); const s=series[i];
+    cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('opacity',1);
+    let h=`<b>${s.full}</b><div class="r"><span>Saldo al cierre</span><span>${CLP(s.v)}</span></div>`;
+    if(s.mov) h+=`<div class="r"><span>Constitución</span><span>${CLP(s.mov.constitucion)}</span></div><div class="r"><span>Consumo</span><span>${CLP(s.mov.consumo)}</span></div>`+
+      (s.mov.reclas?`<div class="r"><span>Reclasificación</span><span>${CLP(s.mov.reclas)}</span></div>`:'')+(s.mov.reversas?`<div class="r"><span>Liberación</span><span>${CLP(s.mov.reversas)}</span></div>`:'');
+    showTip(e,h); });
+  hit.addEventListener('mouseleave',()=>{cross.setAttribute('opacity',0);hideTip();});
+}
+
+/* ---------- horizontal waterfall ---------- */
+function renderWater(){
+  const steps=[
+    {l:'Saldo cierre 2025',v:MIN.saldo2025,t:'total'},
+    {l:'Provisión constituida',v:MIN.constituida},
+    {l:'Consumo real (facturas)',v:MIN.consumo},
+    {l:'Reclasificación sep (doc 68967)',v:MIN.reclas},
+    {l:'Liberación oct',v:MIN.reversas},
+    {l:'Saldo al 30-11-2026',v:MIN.saldo,t:'total'},
+    {l:'Ajuste propuesto (reversa)',v:MIN.ajuste},
+    {l:'Cuota de diciembre',v:MIN.cuota},
+    {l:'Proyectado a diciembre',v:MIN.proyectado,t:'total'},
+  ];
+  let run=0; steps.forEach(s=>{ if(s.t){ s.a=0; s.b=s.v; run=s.v; } else { s.a=run; s.b=run+s.v; run=s.b; } });
+  const host=$('#chWater'); host.innerHTML=''; const W=Math.max(320,host.clientWidth), rowH=30, m={l:190,r:70,t:8,b:26}, H=m.t+m.b+rowH*steps.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Puente de saldo de Minerals'},host);
+  const all=steps.flatMap(s=>[s.a,s.b]); const ticks=niceTicks(Math.min(...all,0),Math.max(...all,0),5); const x0=ticks[0],x1=ticks[ticks.length-1];
+  const X=v=>m.l+(v-x0)*(W-m.l-m.r)/(x1-x0);
+  ticks.forEach(t=>{ el('line',{x1:X(t),x2:X(t),y1:m.t,y2:H-m.b,stroke:t===0?css('--axis'):css('--grid'),'stroke-width':t===0?1.5:1},svg);
+    txt(svg,X(t),H-8,nf0.format(t/1e6),{'text-anchor':'middle','font-size':11}); });
+  steps.forEach((s,i)=>{ const y=m.t+i*rowH+6, h=rowH-12; const fill = s.t ? css('--neutral') : (s.v>0?css('--deudor'):css('--acreedor'));
+    txt(svg,m.l-10,y+h/2+4,s.l,{'text-anchor':'end',fill:s.t?css('--ink'):css('--ink-2'),'font-weight':s.t?700:400});
+    if(i<steps.length-1 && !steps[i+1].t) el('line',{x1:X(s.b),x2:X(s.b),y1:y+h,y2:y+rowH,stroke:css('--ink-3'),'stroke-dasharray':'2 2'},svg);
+    if(i<steps.length-1 && steps[i+1].t) el('line',{x1:X(s.b),x2:X(s.b),y1:y+h,y2:y+rowH,stroke:css('--ink-3'),'stroke-dasharray':'2 2'},svg);
+    const p=el('path',{d:barH(X(s.a),X(s.b),y,h),fill,opacity:s.t?.85:1},svg);
+    const lx = Math.max(X(s.a),X(s.b))+6;
+    txt(svg,lx,y+h/2+4,MM(s.v),{fill:css('--ink'),'font-size':11,'font-weight':s.t?700:500});
+    bindTip(p,`<b>${s.l}</b><div class="r"><span>${s.t?'Saldo':'Movimiento'}</span><span>${CLP(s.v)}</span></div>`+(s.t?'':`<div class="r"><span>Saldo acumulado</span><span>${CLP(s.b)}</span></div>`));
+  });
+}
+
+/* ---------- diferencias identificadas ---------- */
+function renderDif(){
+  const d=D.diferencias; const rows=[
+    {l:'Reclasificación sin reversa (doc 68967)',v:d.reclas,a:'Reversar: ajuste propuesto, sujeto a confirmar contrapartida con R2R.'},
+    {l:'Liberación de provisión oct-26 (docs 69720 y 69814)',v:d.liberacion,a:'Pedir instrucción y respaldo; sin ajuste hasta tenerlo.'},
+    {l:'Cargos posteriores al acuerdo de octubre',v:d.post,a:'Reclasificar a SIGA Ing./DH solo con acuerdo escrito.'},
+    {l:'Otras partidas (OC 121678 y servicios «SGS Chile»)',v:d.otras,a:'Validar; no explican el saldo deudor.'},
+  ];
+  const total=rows.reduce((s,r)=>s+r.v,0);
+  const host=$('#chDif'); host.innerHTML=''; const W=Math.max(320,host.clientWidth), rowH=40, m={l:Math.min(330,W*.42),r:90,t:4,b:10}, H=m.t+m.b+rowH*rows.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Diferencias identificadas'},host);
+  const max=Math.max(...rows.map(r=>r.v)); const X=v=>v*(W-m.l-m.r)/max;
+  rows.forEach((r,i)=>{ const y=m.t+i*rowH+8, h=rowH-16;
+    txt(svg,0,y+h/2+4,r.l,{fill:css('--ink'),'font-size':13});
+    el('rect',{x:m.l,y,width:W-m.l-m.r,height:h,rx:4,fill:css('--surface-2')},svg);
+    const p=el('path',{d:barH(m.l,m.l+Math.max(X(r.v),3),y,h),fill:css('--orange')},svg);
+    txt(svg,m.l+X(r.v)+8,y+h/2+4,`${MMabs(r.v)} · ${Math.round(r.v/total*100)}%`,{fill:css('--ink'),'font-weight':600});
+    bindTip(p,`<b>${r.l}</b><div class="r"><span>Monto</span><span>${CLP(r.v)}</span></div><div style="margin-top:4px">Acción: ${r.a}</div>`);
+  });
+  host.insertAdjacentHTML('beforeend',`<p class="desc" style="margin:8px 0 0">Total identificado: <b style="color:var(--ink)">${MMabs(total)}</b> (${CLP(total)}).</p>`);
+}
+
+/* ---------- saldo por filial (diverging bars + projected marker) ---------- */
+const MOV = F.filter(f=>f.saldo||f.proyectado||f.constituida||f.consumo);
+function renderSaldo(){
+  const rows=[...MOV].sort((a,b)=>b.saldo-a.saldo);
+  $('#filNote').textContent = `${MOV.length} filiales con movimientos · ${F.length-MOV.length} sin saldo en la cuenta`;
+  const host=$('#chSaldo'); host.innerHTML=''; const W=Math.max(320,host.clientWidth), rowH=34, m={l:130,r:60,t:6,b:26}, H=m.t+m.b+rowH*rows.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Saldo por filial'},host);
+  const all=rows.flatMap(r=>[r.saldo,r.proyectado]); const ticks=niceTicks(Math.min(...all,0),Math.max(...all,0),6); const x0=ticks[0],x1=ticks[ticks.length-1];
+  const X=v=>m.l+(v-x0)*(W-m.l-m.r)/(x1-x0);
+  ticks.forEach(t=>{ el('line',{x1:X(t),x2:X(t),y1:m.t,y2:H-m.b,stroke:t===0?css('--axis'):css('--grid'),'stroke-width':t===0?1.5:1},svg);
+    txt(svg,X(t),H-8,nf0.format(t/1e6),{'text-anchor':'middle','font-size':11}); });
+  rows.forEach((f,i)=>{ const y=m.t+i*rowH+8, h=rowH-16;
+    txt(svg,m.l-10,y+h/2+4,shortName(f),{'text-anchor':'end',fill:css('--ink'),'font-weight':f.fcode==='F450301'?700:400});
+    const p=el('path',{d:barH(X(0),X(f.saldo)+(f.saldo===0?0.01:0),y,h),fill:f.saldo>0?css('--deudor'):css('--acreedor')},svg);
+    const c=el('circle',{cx:X(f.proyectado),cy:y+h/2,r:5.5,fill:css('--surface'),stroke:css('--ink'),'stroke-width':2},svg);
+    const lab=txt(svg,0,y+h/2+4,MM(f.saldo),{'font-size':11,fill:css('--ink'),'font-weight':600});
+    if(f.saldo>=0){ lab.setAttribute('x',Math.max(X(f.saldo),X(f.proyectado))+10); } else { lab.setAttribute('x',Math.max(X(0),X(f.proyectado))+10); }
+    const h2=`<b>${esc(f.nombre)}</b> (${f.fcode})<div class="r"><span>Saldo 30-11</span><span>${CLP(f.saldo)}</span></div><div class="r"><span>Ajuste propuesto</span><span>${CLP(f.ajuste)}</span></div><div class="r"><span>Proyectado dic</span><span>${CLP(f.proyectado)}</span></div>`;
+    bindTip(p,h2); bindTip(c,h2);
+  });
+}
+
+/* ---------- bullet: consumo vs dotación ---------- */
+function renderBullet(){
+  const rows=[...MOV].filter(f=>f.dotacion).sort((a,b)=>b.consumo-a.consumo);
+  const host=$('#chBullet'); host.innerHTML=''; const W=Math.max(320,host.clientWidth), rowH=34, m={l:130,r:70,t:6,b:26}, H=m.t+m.b+rowH*rows.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Consumo vs provisión por dotación'},host);
+  const max=Math.max(...rows.flatMap(f=>[f.consumo,-f.dotacion])); const ticks=niceTicks(0,max,5); const x1=ticks[ticks.length-1];
+  const X=v=>m.l+v*(W-m.l-m.r)/x1;
+  ticks.forEach(t=>{ el('line',{x1:X(t),x2:X(t),y1:m.t,y2:H-m.b,stroke:t===0?css('--axis'):css('--grid')},svg); txt(svg,X(t),H-8,nf0.format(t/1e6),{'text-anchor':'middle','font-size':11}); });
+  rows.forEach((f,i)=>{ const y=m.t+i*rowH+8, h=rowH-16, prov=-f.dotacion, ratio=prov?f.consumo/prov:0;
+    txt(svg,m.l-10,y+h/2+4,shortName(f),{'text-anchor':'end',fill:css('--ink')});
+    const p=f.consumo>0?el('path',{d:barH(X(0),X(f.consumo),y,h),fill:css('--violet')},svg):null;
+    const tk=el('rect',{x:X(prov)-1.5,y:y-4,width:3,height:h+8,rx:1.5,fill:css('--ink')},svg);
+    const over=ratio>1;
+    txt(svg,Math.max(X(f.consumo),X(prov))+8,y+h/2+4,f.consumo?`${Math.round(ratio*100)}%${over?' ⚠':''}`:'0%',{fill:over?css('--deudor'):css('--ink-2'),'font-weight':over?700:500,'font-size':12});
+    const h2=`<b>${esc(f.nombre)}</b><div class="r"><span>Consumo real</span><span>${CLP(f.consumo)}</span></div><div class="r"><span>Provisión según dotación</span><span>${CLP(prov)}</span></div><div class="r"><span>Consumo / provisión</span><span>${Math.round(ratio*100)}%</span></div>`;
+    if(p) bindTip(p,h2); bindTip(tk,h2);
+  });
+}
+
+/* ---------- table ---------- */
+const COLS=[
+  {k:'fcode',l:'FCode'},{k:'nombre',l:'Filial'},
+  {k:'constituida',l:'Provisión constituida',n:1},{k:'dotacion',l:'Provisión según dotación',n:1},{k:'consumo',l:'Consumo real',n:1},
+  {k:'saldo',l:'Saldo contable',n:1},{k:'ajuste',l:'Ajuste propuesto',n:1},{k:'proyectado',l:'Saldo proyectado a diciembre',n:1}];
+let sortK='saldo', sortDir=-1, open=new Set(['F450301']);
+function renderTable(){
+  const q=$('#q').value.trim().toLowerCase(), only=$('#onlyMov').getAttribute('aria-pressed')==='true';
+  let rows=F.filter(f=>(!only||MOV.includes(f)) && (!q||(f.fcode+' '+f.nombre+' '+shortName(f)).toLowerCase().includes(q)));
+  rows.sort((a,b)=>{ const x=a[sortK],y=b[sortK]; return (typeof x==='number'? x-y : String(x).localeCompare(String(y)))*sortDir; });
+  const cell=(f,c)=> c.n ? `<td class="num ${c.k==='saldo'||c.k==='proyectado' ? (f[c.k]>0?'pos':f[c.k]<0?'neg':'') : ''}">${f[c.k]?nf0.format(f[c.k]):'–'}</td>`
+     : c.k==='fcode' ? `<td style="white-space:nowrap"><span class="chev">▸</span>${f.fcode}</td>` : `<td>${esc(f.nombre)}</td>`;
+  let h='<thead><tr>'+COLS.map(c=>`<th class="${c.n?'num':''}" data-k="${c.k}">${c.l}${sortK===c.k?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(f=>{ const o=open.has(f.fcode);
+    h+=`<tr class="row ${o?'open':''}" data-f="${f.fcode}">`+COLS.map(c=>cell(f,c)).join('')+'</tr>';
+    if(o) h+=`<tr class="det"><td></td><td colspan="${COLS.length-1}"><div><span class="k">Explicación: </span>${esc(f.explicacion)}</div></td></tr>`; });
+  const sums={}; COLS.filter(c=>c.n).forEach(c=>sums[c.k]=rows.reduce((s,f)=>s+(f[c.k]||0),0));
+  h+=`<tr class="tot"><td></td><td>Total (${rows.length})</td>`+COLS.filter(c=>c.n).map(c=>`<td class="num">${nf0.format(sums[c.k])}</td>`).join('')+'</tr></tbody>';
+  $('#tbl').innerHTML=h;
+  $('#tbl').querySelectorAll('th').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(sortK===k) sortDir*=-1; else {sortK=k; sortDir=COLS.find(c=>c.k===k).n?-1:1;} renderTable(); });
+  $('#tbl').querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{ const f=tr.dataset.f; open.has(f)?open.delete(f):open.add(f); renderTable(); });
+}
+
+/* ---------- boot ---------- */
+function renderCharts(){ renderLine(); renderWater(); renderDif(); renderSaldo(); renderBullet(); }
+$('#q').oninput=renderTable;
+$('#onlyMov').onclick=e=>{ const b=e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true'); renderTable(); };
+renderTop(); renderCharts(); renderTable();
+let rt; addEventListener('resize',()=>{clearTimeout(rt); rt=setTimeout(renderCharts,120);});
+</script>
+</body>
+</html>
